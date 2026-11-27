@@ -8,6 +8,7 @@ interface DiaryListProps {
 const DiaryList = ({ entries }: DiaryListProps) => {
   return (
     <div>
+      <h2>Diary entries</h2>
       {entries.map((e) => (
         <Diary key={e.id} entry={e}></Diary>
       ))}
