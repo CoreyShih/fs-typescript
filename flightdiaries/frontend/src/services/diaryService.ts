@@ -24,12 +24,15 @@ const create = async (obj: NewDiaryEntry) => {
   };
 
   const response = await fetch(baseUrl, options);
+  const data: unknown = await response.json();
 
   if (!response.ok) {
-    throw new Error("Failed to create diary entry");
+    throw new Error("Failed to create diary entry", {
+      cause: data,
+    });
   }
 
-  return (await response.json()) as DiaryEntry;
+  return data as DiaryEntry;
 };
 
 export default { getAll, create };
