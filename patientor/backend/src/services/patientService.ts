@@ -1,4 +1,4 @@
-import patientData from "../../data/patients.ts";
+import patientData from "../../data/patients-full.ts";
 import type { Patient, NonSensitivePatient, NewPatient } from "../types.ts";
 
 const patients = patientData;
