@@ -6,9 +6,10 @@ import MaleIcon from "@mui/icons-material/Male";
 import FemaleIcon from "@mui/icons-material/Female";
 import TransgenderIcon from "@mui/icons-material/Transgender";
 
-import { Patient } from "../types";
+import { Patient } from "../../types";
+import PatientEntries from "./PatientEntries";
 
-import patientService from "../services/patients";
+import patientService from "../../services/patients";
 
 const PatientPage = () => {
   const [patient, setPatient] = useState<Patient | null>(null);
@@ -43,22 +44,24 @@ const PatientPage = () => {
 
   return (
     <div>
-      <Box>
+      <Box sx={{ marginBottom: 1 }}>
         <Typography
-          variant="h6"
+          variant="h5"
           sx={{
             display: "flex",
             alignItems: "center",
             gap: 1,
-            marginBottom: 1,
           }}
         >
           {patient.name} {genderIcon(patient)}
         </Typography>
       </Box>
-      <Typography>ssn: {patient.ssn}</Typography>
-      <Typography>occupation: {patient.occupation}</Typography>
-      <Typography>date of birth: {patient.dateOfBirth}</Typography>
+      <Box sx={{ marginBottom: 1 }}>
+        <Typography>ssn: {patient.ssn}</Typography>
+        <Typography>occupation: {patient.occupation}</Typography>
+        <Typography>date of birth: {patient.dateOfBirth}</Typography>
+      </Box>
+      {patient.entries && <PatientEntries entries={patient.entries} />}
     </div>
   );
 };
