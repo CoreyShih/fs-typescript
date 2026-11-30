@@ -20,6 +20,7 @@ const getNonSensitivePatients = (): NonSensitivePatient[] => {
 const addPatient = (patient: NewPatient): Patient => {
   const newPatient = {
     id: crypto.randomUUID(),
+    entries: [],
     ...patient,
   };
 
@@ -27,4 +28,8 @@ const addPatient = (patient: NewPatient): Patient => {
   return newPatient;
 };
 
-export default { getPatients, getNonSensitivePatients, addPatient };
+const findById = (id: string): Patient | undefined => {
+  return patients.find((patient) => patient.id === id);
+};
+
+export default { getPatients, getNonSensitivePatients, addPatient, findById };

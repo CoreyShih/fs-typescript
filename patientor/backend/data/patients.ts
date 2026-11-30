@@ -1,6 +1,6 @@
-import { type Patient } from "../src/types.ts";
+import type { Patient } from "../src/types.ts";
 
-const data: Patient[] = [
+const data: Omit<Patient, "entries">[] = [
   {
     id: "d2773336-f723-11e9-8f0b-362b9e155667",
     name: "John McClane",
@@ -43,4 +43,9 @@ const data: Patient[] = [
   },
 ];
 
-export default data;
+const dataWithEntries: Patient[] = data.map((patient) => ({
+  ...patient,
+  entries: [],
+}));
+
+export default dataWithEntries;
