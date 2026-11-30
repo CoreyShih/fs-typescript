@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import {
   Box,
   Typography,
@@ -9,13 +10,25 @@ import {
 
 import MedicalInformationIcon from "@mui/icons-material/MedicalInformation";
 
-import { Entry } from "../../types";
+import { Diagnosis, Entry } from "../../types";
+
+import diagnosisService from "../../services/diagnoses";
 
 interface Props {
   entries: Entry[];
 }
 
 const PatientEntries = ({ entries }: Props) => {
+  const [diagnoses, setDiagnoses] = useState<Diagnosis[]>([]);
+
+  useEffect(() => {
+    const fetchDiagnosisList = async () => {
+      const diagnoses = await diagnosisService.getAll();
+      setDiagnoses(diagnoses);
+    };
+    fetchDiagnosisList();
+  }, []);
+
   return (
     <div>
       <Box sx={{ marginBottom: 1 }}>
@@ -33,10 +46,12 @@ const PatientEntries = ({ entries }: Props) => {
             {entry.diagnosisCodes &&
               entry.diagnosisCodes.map((code) => (
                 <ListItem disablePadding key={code}>
-                  <ListItemIcon>
+                  <ListItemIcon sx={{ minWidth: "auto", mx: 1.5 }}>
                     <MedicalInformationIcon />
                   </ListItemIcon>
-                  <ListItemText>{code}</ListItemText>
+                  <ListItemText>
+                    {code} {diagnoses.find((d) => d.code === code)?.name}
+                  </ListItemText>
                 </ListItem>
               ))}
           </List>
