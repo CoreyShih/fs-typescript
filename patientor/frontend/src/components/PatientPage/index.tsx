@@ -61,7 +61,7 @@ const PatientPage = () => {
         <Typography>occupation: {patient.occupation}</Typography>
         <Typography>date of birth: {patient.dateOfBirth}</Typography>
       </Box>
-      {patient.entries && <PatientEntries entries={patient.entries} />}
+      <PatientEntries patient={patient} setPatient={setPatient} />
     </div>
   );
 };
