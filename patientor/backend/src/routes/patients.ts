@@ -4,8 +4,13 @@ import {
   type Patient,
   type NewPatient,
   type NonSensitivePatient,
+  type NewEntry,
 } from "../types.ts";
-import { newPatientParser, errorMiddleware } from "../middleware.ts";
+import {
+  newPatientParser,
+  newEntryParser,
+  errorMiddleware,
+} from "../middleware.ts";
 
 const router = express.Router();
 
@@ -30,6 +35,15 @@ router.post(
   (req: Request<unknown, unknown, NewPatient>, res: Response<Patient>) => {
     const addedPatient = patientService.addPatient(req.body);
     res.json(addedPatient);
+  },
+);
+
+router.post(
+  "/:id/entries",
+  newEntryParser,
+  (req: Request<{ id: string }, unknown, NewEntry>, res: Response<Patient>) => {
+    const updatedPatient = patientService.addEntry(req.params.id, req.body);
+    res.json(updatedPatient);
   },
 );
 

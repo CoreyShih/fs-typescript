@@ -1,10 +1,12 @@
 import { z } from "zod";
 
-export interface Diagnosis {
-  code: string;
-  name: string;
-  latin?: string;
-}
+const DiagnosisSchema = z.object({
+  code: z.string(),
+  name: z.string(),
+  latin: z.string().optional(),
+});
+
+export type Diagnosis = z.infer<typeof DiagnosisSchema>;
 
 export const Gender = {
   Male: "male",
@@ -14,13 +16,15 @@ export const Gender = {
 
 export type Gender = (typeof Gender)[keyof typeof Gender];
 
-export interface BaseEntry {
-  id: string;
-  description: string;
-  date: string;
-  specialist: string;
-  diagnosisCodes?: Array<Diagnosis["code"]>;
-}
+const BaseEntrySchema = z.object({
+  id: z.string(),
+  description: z.string(),
+  date: z.iso.date(),
+  specialist: z.string(),
+  diagnosisCodes: z.array(DiagnosisSchema.shape.code).optional(),
+});
+
+export type BaseEntry = z.infer<typeof BaseEntrySchema>;
 
 export const HealthCheckRating = {
   Healthy: 0,
@@ -32,43 +36,66 @@ export const HealthCheckRating = {
 export type HealthCheckRating =
   (typeof HealthCheckRating)[keyof typeof HealthCheckRating];
 
-export interface HealthCheckEntry extends BaseEntry {
-  type: "HealthCheck";
-  healthCheckRating: HealthCheckRating;
-}
+const HealthCheckEntrySchema = BaseEntrySchema.extend({
+  type: z.literal("HealthCheck"),
+  healthCheckRating: z.union([
+    z.literal(HealthCheckRating.Healthy),
+    z.literal(HealthCheckRating.LowRisk),
+    z.literal(HealthCheckRating.HighRisk),
+    z.literal(HealthCheckRating.CriticalRisk),
+  ]),
+});
 
-export interface SickLeave {
-  startDate: string;
-  endDate: string;
-}
+export type HealthCheckEntry = z.infer<typeof HealthCheckEntrySchema>;
 
-export interface OccupationalHealthcareEntry extends BaseEntry {
-  type: "OccupationalHealthcare";
-  employerName: string;
-  sickLeave?: SickLeave;
-}
+const SickLeaveSchema = z.object({
+  startDate: z.iso.date(),
+  endDate: z.iso.date(),
+});
 
-export interface Discharge {
-  date: string;
-  criteria: string;
-}
+export type SickLeave = z.infer<typeof SickLeaveSchema>;
 
-export interface HospitalEntry extends BaseEntry {
-  type: "Hospital";
-  discharge: Discharge;
-}
+const OccupationalHealthcareEntrySchema = BaseEntrySchema.extend({
+  type: z.literal("OccupationalHealthcare"),
+  employerName: z.string(),
+  sickLeave: SickLeaveSchema.optional(),
+});
 
-export type Entry =
-  | HealthCheckEntry
-  | OccupationalHealthcareEntry
-  | HospitalEntry;
+export type OccupationalHealthcareEntry = z.infer<
+  typeof OccupationalHealthcareEntrySchema
+>;
 
-// Define special omit for unions
-type UnionOmit<T, K extends string | number | symbol> = T extends unknown
-  ? Omit<T, K>
-  : never;
+const DischargeSchema = z.object({
+  date: z.iso.date(),
+  criteria: z.string(),
+});
 
-export type NewEntry = UnionOmit<Entry, "id">;
+export type Discharge = z.infer<typeof DischargeSchema>;
+
+const HospitalEntrySchema = BaseEntrySchema.extend({
+  type: z.literal("Hospital"),
+  discharge: DischargeSchema,
+});
+
+export type HospitalEntry = z.infer<typeof HospitalEntrySchema>;
+
+export const EntrySchema = z.discriminatedUnion("type", [
+  HealthCheckEntrySchema,
+  OccupationalHealthcareEntrySchema,
+  HospitalEntrySchema,
+]);
+
+export type Entry = z.infer<typeof EntrySchema>;
+
+const omitId = { id: true } as const;
+
+export const NewEntrySchema = z.discriminatedUnion("type", [
+  HealthCheckEntrySchema.omit(omitId),
+  OccupationalHealthcareEntrySchema.omit(omitId),
+  HospitalEntrySchema.omit(omitId),
+]);
+
+export type NewEntry = z.infer<typeof NewEntrySchema>;
 
 export const NewPatientSchema = z.object({
   name: z.string().nonempty(),
