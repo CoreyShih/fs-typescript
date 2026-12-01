@@ -43,7 +43,12 @@ router.post(
   newEntryParser,
   (req: Request<{ id: string }, unknown, NewEntry>, res: Response<Patient>) => {
     const updatedPatient = patientService.addEntry(req.params.id, req.body);
-    res.json(updatedPatient);
+
+    if (updatedPatient) {
+      res.json(updatedPatient);
+    } else {
+      res.sendStatus(404);
+    }
   },
 );
 

@@ -37,7 +37,7 @@ const findById = (id: string): Patient | undefined => {
   return patients.find((patient) => patient.id === id);
 };
 
-const addEntry = (id: string, entry: NewEntry): Patient => {
+const addEntry = (id: string, entry: NewEntry): Patient | undefined => {
   const newEntry = {
     id: crypto.randomUUID(),
     ...entry,
@@ -45,11 +45,7 @@ const addEntry = (id: string, entry: NewEntry): Patient => {
 
   const patient = findById(id);
 
-  if (!patient) {
-    throw new Error(`Patient id does not exist: ${id}`);
-  }
-
-  patient.entries.push(newEntry);
+  patient?.entries.push(newEntry);
   return patient;
 };
 
