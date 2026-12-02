@@ -38,7 +38,7 @@ const PatientPage = () => {
       case "other":
         return <TransgenderIcon />;
       default:
-        throw new Error(`Unhandled gender: ${patient.gender satisfies never}`);
+        throw new Error(`Unhandled gender: ${patient.gender}`);
     }
   };
 

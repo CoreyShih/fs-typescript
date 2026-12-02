@@ -62,7 +62,7 @@ const HealthCheckDetails = ({ entry, diagnoses }: HealthCheckDetailsProps) => {
         return "red";
       default:
         throw new Error(
-          `Unhandled health check rating: ${entry.healthCheckRating satisfies never}`,
+          `Unhandled health check rating: ${entry.healthCheckRating}`,
         );
     }
   };
