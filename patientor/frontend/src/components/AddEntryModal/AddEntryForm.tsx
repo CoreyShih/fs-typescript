@@ -49,6 +49,15 @@ const AddEntryForm = ({ diagnoses, onSubmit, onCancel }: Props) => {
   // HealthCheck fields
   const [rating, setRating] = useState(HealthCheckRating.Healthy);
 
+  // OccupationalHealthcare fields
+  const [employerName, setEmployerName] = useState("");
+  const [sickLeaveStart, setSickLeaveStart] = useState("");
+  const [sickLeaveEnd, setSickLeaveEnd] = useState("");
+
+  // Hospital fields
+  const [dischargeDate, setDischargeDate] = useState("");
+  const [criteria, setCriteria] = useState("");
+
   const handleAddEntry = (event: SyntheticEvent) => {
     event.preventDefault();
     switch (type) {
@@ -61,6 +70,41 @@ const AddEntryForm = ({ diagnoses, onSubmit, onCancel }: Props) => {
           type,
           healthCheckRating: rating,
         });
+        break;
+      case "OccupationalHealthcare":
+        if (sickLeaveStart && sickLeaveEnd) {
+          onSubmit({
+            description,
+            date,
+            specialist,
+            diagnosisCodes: codes,
+            type,
+            employerName,
+            sickLeave: { startDate: sickLeaveStart, endDate: sickLeaveEnd },
+          });
+        } else {
+          onSubmit({
+            description,
+            date,
+            specialist,
+            diagnosisCodes: codes,
+            type,
+            employerName,
+          });
+        }
+        break;
+      case "Hospital":
+        onSubmit({
+          description,
+          date,
+          specialist,
+          diagnosisCodes: codes,
+          type,
+          discharge: { date: dischargeDate, criteria },
+        });
+        break;
+      default:
+        throw new Error(`Unhandled entry type: ${type satisfies never}`);
     }
   };
 
@@ -96,6 +140,83 @@ const AddEntryForm = ({ diagnoses, onSubmit, onCancel }: Props) => {
           ))}
         </Select>
       </FormControl>
+    );
+  };
+
+  const renderOccupationalHealthcareFields = () => {
+    if (type !== "OccupationalHealthcare") {
+      return null;
+    }
+
+    return (
+      <>
+        <TextField
+          fullWidth
+          required
+          label="Employer name"
+          value={employerName}
+          onChange={({ target }) => setEmployerName(target.value)}
+          sx={{ marginBottom: 1 }}
+        />
+        <FormControl fullWidth sx={{ marginBottom: 1 }}>
+          <InputLabel shrink htmlFor="sick-leave-start-input">
+            Sick leave start date
+          </InputLabel>
+          <OutlinedInput
+            notched
+            id="sick-leave-start-input"
+            label="Sick leave start date"
+            type="date"
+            value={sickLeaveStart}
+            onChange={({ target }) => setSickLeaveStart(target.value)}
+          />
+        </FormControl>
+        <FormControl fullWidth sx={{ marginBottom: 1 }}>
+          <InputLabel shrink htmlFor="sick-leave-end-input">
+            Sick leave end date
+          </InputLabel>
+          <OutlinedInput
+            notched
+            id="sick-leave-end-input"
+            label="Sick leave end date"
+            type="date"
+            value={sickLeaveEnd}
+            onChange={({ target }) => setSickLeaveEnd(target.value)}
+          />
+        </FormControl>
+      </>
+    );
+  };
+
+  const renderHospitalFields = () => {
+    if (type !== "Hospital") {
+      return null;
+    }
+
+    return (
+      <>
+        <FormControl fullWidth required sx={{ marginBottom: 1 }}>
+          <InputLabel shrink htmlFor="discharge-date-input">
+            Discharge date
+          </InputLabel>
+          <OutlinedInput
+            notched
+            id="discharge-date-input"
+            label="Discharge date"
+            type="date"
+            value={dischargeDate}
+            onChange={({ target }) => setDischargeDate(target.value)}
+          />
+        </FormControl>
+        <TextField
+          fullWidth
+          required
+          label="Discharge criteria"
+          value={criteria}
+          onChange={({ target }) => setCriteria(target.value)}
+          sx={{ marginBottom: 1 }}
+        />
+      </>
     );
   };
 
@@ -170,6 +291,8 @@ const AddEntryForm = ({ diagnoses, onSubmit, onCancel }: Props) => {
           </Select>
         </FormControl>
         {renderHealthCheckFields()}
+        {renderOccupationalHealthcareFields()}
+        {renderHospitalFields()}
         <Grid container justifyContent="space-between" sx={{ marginTop: 2 }}>
           <Grid size="auto">
             <Button
